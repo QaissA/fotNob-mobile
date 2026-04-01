@@ -1,0 +1,68 @@
+name: fotmob_clone
+description: Live football scores — FotMob-style mobile app
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+  bloc: ^8.1.4
+
+  # Navigation
+  go_router: ^13.2.1
+
+  # Networking
+  dio: ^5.4.3
+  socket_io_client: ^2.0.3+1
+  connectivity_plus: ^6.0.3
+
+  # Auth & secure storage
+  flutter_secure_storage: ^9.0.0
+
+  # Local caching
+  hive_flutter: ^1.1.0
+
+  # Push notifications
+  firebase_core: ^2.32.0
+  firebase_messaging: ^14.9.4
+  flutter_local_notifications: ^17.2.2
+
+  # UI & media
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  fl_chart: ^0.67.0
+
+  # Dependency injection
+  get_it: ^7.7.0
+
+  # Utilities
+  intl: ^0.19.0
+  dartz: ^0.10.1
+
+  # Logging
+  talker: ^4.5.0
+  talker_dio_logger: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Testing
+  bloc_test: ^9.1.7
+  mocktail: ^1.0.4
+
+  # Linting
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
