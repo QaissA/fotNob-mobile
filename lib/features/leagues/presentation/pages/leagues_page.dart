@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fotmob_clone/core/constants/app_colors.dart';
 import 'package:fotmob_clone/core/constants/app_spacing.dart';
 import 'package:fotmob_clone/core/constants/app_text_styles.dart';
+import 'package:fotmob_clone/core/di/injection_container.dart';
 import 'package:fotmob_clone/core/router/route_names.dart';
+import 'package:fotmob_clone/features/leagues/domain/entities/competition.dart';
+import 'package:fotmob_clone/features/leagues/domain/usecases/get_competitions.dart';
+import 'package:fotmob_clone/features/leagues/presentation/bloc/leagues_cubit.dart';
+import 'package:fotmob_clone/features/leagues/presentation/bloc/leagues_state.dart';
+import 'package:fotmob_clone/shared/widgets/empty_state.dart';
+import 'package:fotmob_clone/shared/widgets/error_view.dart';
+import 'package:fotmob_clone/shared/widgets/loading_skeleton.dart';
 import 'package:go_router/go_router.dart';
 
 class LeaguesPage extends StatelessWidget {
   const LeaguesPage({super.key});
 
-  static const List<_LeagueItem> _leagues = [
-    _LeagueItem(code: 'PL', name: 'Premier League', country: 'England'),
-    _LeagueItem(code: 'CL', name: 'Champions League', country: 'Europe'),
-    _LeagueItem(code: 'PD', name: 'La Liga', country: 'Spain'),
-    _LeagueItem(code: 'BL1', name: 'Bundesliga', country: 'Germany'),
-    _LeagueItem(code: 'SA', name: 'Serie A', country: 'Italy'),
-    _LeagueItem(code: 'FL1', name: 'Ligue 1', country: 'France'),
-    _LeagueItem(code: 'DED', name: 'Eredivisie', country: 'Netherlands'),
-    _LeagueItem(code: 'PPL', name: 'Primeira Liga', country: 'Portugal'),
-    _LeagueItem(code: 'ELC', name: 'Championship', country: 'England'),
-    _LeagueItem(code: 'WC', name: 'World Cup', country: 'International'),
-    _LeagueItem(code: 'EC', name: 'Euros', country: 'International'),
-    _LeagueItem(code: 'CDR', name: 'Copa del Rey', country: 'Spain'),
-  ];
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => LeaguesCubit(sl<GetCompetitions>())..load(),
+      child: const _LeaguesView(),
+    );
+  }
+}
+
+class _LeaguesView extends StatelessWidget {
+  const _LeaguesView();
 
   @override
   Widget build(BuildContext context) {
@@ -32,19 +38,35 @@ class LeaguesPage extends StatelessWidget {
         title: Text('LEAGUES', style: AppTextStyles.appTitle),
         automaticallyImplyLeading: false,
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        itemCount: _leagues.length,
-        separatorBuilder: (_, __) => Divider(
-          height: 1,
-          thickness: 1,
-          color: AppColors.outlineFaint,
-          indent: AppSpacing.pagePaddingH,
-          endIndent: AppSpacing.pagePaddingH,
-        ),
-        itemBuilder: (context, index) {
-          final league = _leagues[index];
-          return _LeagueTile(league: league);
+      body: BlocBuilder<LeaguesCubit, LeaguesState>(
+        builder: (context, state) {
+          return switch (state) {
+            LeaguesInitial() || LeaguesLoading() =>
+              const ScoresLoadingSkeleton(),
+            LeaguesError(:final message) => ErrorView(
+                message: message,
+                onRetry: () => context.read<LeaguesCubit>().load(),
+              ),
+            LeaguesLoaded(:final competitions) when competitions.isEmpty =>
+              const EmptyState(
+                message: 'No leagues available.',
+                icon: Icons.emoji_events_outlined,
+              ),
+            LeaguesLoaded(:final competitions) => ListView.separated(
+                padding:
+                    const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                itemCount: competitions.length,
+                separatorBuilder: (_, __) => Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColors.outlineFaint,
+                  indent: AppSpacing.pagePaddingH,
+                  endIndent: AppSpacing.pagePaddingH,
+                ),
+                itemBuilder: (context, index) =>
+                    _LeagueTile(competition: competitions[index]),
+              ),
+          };
         },
       ),
     );
@@ -52,17 +74,20 @@ class LeaguesPage extends StatelessWidget {
 }
 
 class _LeagueTile extends StatelessWidget {
-  const _LeagueTile({required this.league});
+  const _LeagueTile({required this.competition});
 
-  final _LeagueItem league;
+  final Competition competition;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => context.pushNamed(
         RouteNames.leagueDetail,
-        pathParameters: {'code': league.code},
-        extra: <String, String?>{'name': league.name, 'logoUrl': null},
+        pathParameters: {'code': competition.code},
+        extra: <String, String?>{
+          'name': competition.name,
+          'logoUrl': competition.logoUrl,
+        },
       ),
       splashColor: AppColors.primary.withValues(alpha: 0.08),
       highlightColor: AppColors.primary.withValues(alpha: 0.04),
@@ -73,36 +98,31 @@ class _LeagueTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Badge
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                league.code.length > 3
-                    ? league.code.substring(0, 3)
-                    : league.code,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                  letterSpacing: 0.5,
+            // Logo or code badge
+            if (competition.logoUrl != null)
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: Image.network(
+                  competition.logoUrl!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                      _CodeBadge(code: competition.code),
                 ),
-              ),
-            ),
+              )
+            else
+              _CodeBadge(code: competition.code),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(league.name, style: AppTextStyles.bodyMd),
+                  Text(competition.name, style: AppTextStyles.bodyMd),
                   const SizedBox(height: 2),
-                  Text(league.country, style: AppTextStyles.bodySmMuted),
+                  Text(
+                    competition.country,
+                    style: AppTextStyles.bodySmMuted,
+                  ),
                 ],
               ),
             ),
@@ -118,14 +138,31 @@ class _LeagueTile extends StatelessWidget {
   }
 }
 
-class _LeagueItem {
-  const _LeagueItem({
-    required this.code,
-    required this.name,
-    required this.country,
-  });
+class _CodeBadge extends StatelessWidget {
+  const _CodeBadge({required this.code});
 
   final String code;
-  final String name;
-  final String country;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        code.length > 3 ? code.substring(0, 3) : code,
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primary,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
 }

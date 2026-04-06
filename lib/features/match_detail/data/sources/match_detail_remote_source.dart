@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fotmob_clone/core/constants/api_constants.dart';
 import 'package:fotmob_clone/core/network/api_exception.dart';
 import 'package:fotmob_clone/core/network/dio_client.dart';
+import 'package:fotmob_clone/features/match_detail/domain/entities/lineup.dart';
 import 'package:fotmob_clone/features/match_detail/domain/entities/match_detail.dart';
 import 'package:fotmob_clone/features/scores/data/models/match_model.dart';
 import 'package:fotmob_clone/features/scores/domain/entities/match.dart';
@@ -48,6 +49,29 @@ class MatchDetailRemoteSource {
     }
   }
 
+  Future<H2HRecord> getHeadToHead(String matchId) async {
+    try {
+      final response = await _client.instance.get<Map<String, dynamic>>(
+        ApiConstants.matchHead2Head(matchId),
+      );
+      return _parseH2H(response.data!);
+    } on DioException catch (e) {
+      throw e.error as ApiException? ?? const UnknownException();
+    }
+  }
+
+  H2HRecord _parseH2H(Map<String, dynamic> json) {
+    final rawMatches = json['recentMeetings'] as List<dynamic>? ?? [];
+    return H2HRecord(
+      homeWins: (json['homeWins'] as int?) ?? 0,
+      draws: (json['draws'] as int?) ?? 0,
+      awayWins: (json['awayWins'] as int?) ?? 0,
+      recentMeetings: rawMatches
+          .map((m) => MatchModel.fromJson(m as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
   MatchEvent _parseEvent(Map<String, dynamic> json) {
     return MatchEvent(
       id: json['id'] as String,
@@ -61,6 +85,50 @@ class MatchDetailRemoteSource {
       detail: json['detail'] as String?,
       homeScoreAfter: json['homeScoreAfter'] as int?,
       awayScoreAfter: json['awayScoreAfter'] as int?,
+    );
+  }
+
+  Future<MatchLineup> getLineups(String matchId) async {
+    try {
+      final response = await _client.instance.get<Map<String, dynamic>>(
+        ApiConstants.matchLineups(matchId),
+      );
+      return _parseLineup(matchId, response.data!);
+    } on DioException catch (e) {
+      throw e.error as ApiException? ?? const UnknownException();
+    }
+  }
+
+  MatchLineup _parseLineup(String matchId, Map<String, dynamic> json) {
+    TeamLineup parseTeam(Map<String, dynamic> teamJson) {
+      List<LineupPlayer> parsePlayers(List<dynamic> raw) {
+        return raw.map((p) {
+          final map = p as Map<String, dynamic>;
+          return LineupPlayer(
+            id: map['id'] as String,
+            name: map['name'] as String,
+            shirtNumber: (map['shirtNumber'] as int?) ?? 0,
+            position: map['position'] as String?,
+            photoUrl: map['photo'] as String? ?? map['photoUrl'] as String?,
+          );
+        }).toList();
+      }
+
+      return TeamLineup(
+        teamId: teamJson['teamId'] as String? ?? '',
+        teamName: teamJson['teamName'] as String? ?? '',
+        formation: teamJson['formation'] as String?,
+        startingXI:
+            parsePlayers(teamJson['startingXI'] as List<dynamic>? ?? []),
+        substitutes:
+            parsePlayers(teamJson['substitutes'] as List<dynamic>? ?? []),
+      );
+    }
+
+    return MatchLineup(
+      matchId: matchId,
+      home: parseTeam(json['home'] as Map<String, dynamic>? ?? {}),
+      away: parseTeam(json['away'] as Map<String, dynamic>? ?? {}),
     );
   }
 

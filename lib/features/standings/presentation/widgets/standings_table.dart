@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:fotmob_clone/core/constants/app_colors.dart';
 import 'package:fotmob_clone/core/constants/app_spacing.dart';
 import 'package:fotmob_clone/core/constants/app_text_styles.dart';
+import 'package:fotmob_clone/core/router/route_names.dart';
 import 'package:fotmob_clone/features/standings/domain/entities/standing_entry.dart';
+import 'package:fotmob_clone/shared/widgets/team_logo.dart';
+import 'package:go_router/go_router.dart';
 
 class StandingsTable extends StatelessWidget {
   const StandingsTable({required this.entries, super.key});
@@ -74,63 +77,59 @@ class _StandingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingH,
-        vertical: 10,
+    return InkWell(
+      onTap: () => context.pushNamed(
+        RouteNames.team,
+        pathParameters: {'id': entry.team.id},
       ),
-      child: Row(
-        children: [
-          // Position
-          SizedBox(
-            width: 20,
-            child: Text(
-              '${entry.position}',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySmMuted,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.pagePaddingH,
+          vertical: 10,
+        ),
+        child: Row(
+          children: [
+            // Position
+            SizedBox(
+              width: 20,
+              child: Text(
+                '${entry.position}',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmMuted,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          // Team logo
-          SizedBox(
-            width: AppSpacing.teamLogoSize,
-            height: AppSpacing.teamLogoSize,
-            child: entry.team.logoUrl != null
-                ? Image.network(
-                    entry.team.logoUrl!,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => _fallbackLogo(),
-                  )
-                : _fallbackLogo(),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          // Team name
-          Expanded(
-            child: Text(
-              entry.team.shortName.isNotEmpty
-                  ? entry.team.shortName
-                  : entry.team.name,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.bodyMd,
+            const SizedBox(width: AppSpacing.sm),
+            // Team logo
+            TeamLogo(logoUrl: entry.team.logoUrl),
+            const SizedBox(width: AppSpacing.sm),
+            // Team name
+            Expanded(
+              child: Text(
+                entry.team.shortName.isNotEmpty
+                    ? entry.team.shortName
+                    : entry.team.name,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodyMd,
+              ),
             ),
-          ),
-          // Stats
-          _statCell('${entry.played}'),
-          _statCell('${entry.won}'),
-          _statCell('${entry.drawn}'),
-          _statCell('${entry.lost}'),
-          _statCell(
-            entry.goalDifference >= 0
-                ? '+${entry.goalDifference}'
-                : '${entry.goalDifference}',
-            color: entry.goalDifference > 0
-                ? AppColors.primary
-                : entry.goalDifference < 0
-                    ? AppColors.tertiaryContainer
-                    : null,
-          ),
-          _statCell('${entry.points}', bold: true),
-        ],
+            // Stats
+            _statCell('${entry.played}'),
+            _statCell('${entry.won}'),
+            _statCell('${entry.drawn}'),
+            _statCell('${entry.lost}'),
+            _statCell(
+              entry.goalDifference >= 0
+                  ? '+${entry.goalDifference}'
+                  : '${entry.goalDifference}',
+              color: entry.goalDifference > 0
+                  ? AppColors.primary
+                  : entry.goalDifference < 0
+                      ? AppColors.tertiaryContainer
+                      : null,
+            ),
+            _statCell('${entry.points}', bold: true),
+          ],
+        ),
       ),
     );
   }
@@ -146,15 +145,6 @@ class _StandingRow extends StatelessWidget {
           color: color ?? AppColors.onSurface,
           fontSize: bold ? 13 : 12,
         ),
-      ),
-    );
-  }
-
-  Widget _fallbackLogo() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh,
-        shape: BoxShape.circle,
       ),
     );
   }

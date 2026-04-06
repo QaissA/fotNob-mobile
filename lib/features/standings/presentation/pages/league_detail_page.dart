@@ -143,10 +143,23 @@ class _StandingsTab extends StatelessWidget {
         }
         if (state is StandingsLoaded) {
           if (state.entries.isEmpty) {
-            return const Center(
-              child: Text(
-                'No standings available.',
-                style: TextStyle(color: AppColors.onSurfaceVariant),
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: AppSpacing.md),
+                  const Text(
+                    'Fetching standings data…',
+                    style: TextStyle(color: AppColors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
+                    onPressed: () =>
+                        context.read<StandingsCubit>().load(code),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
             );
           }

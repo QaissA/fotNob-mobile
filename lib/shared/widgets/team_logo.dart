@@ -7,25 +7,29 @@ class TeamLogo extends StatelessWidget {
   const TeamLogo({
     required this.logoUrl,
     this.size = AppSpacing.teamLogoSize,
+    this.onTap,
     super.key,
   });
 
   final String? logoUrl;
   final double size;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    if (logoUrl == null || logoUrl!.isEmpty) {
-      return _placeholder(size);
-    }
-    return CachedNetworkImage(
-      imageUrl: logoUrl!,
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      placeholder: (_, __) => _placeholder(size),
-      errorWidget: (_, __, ___) => _placeholder(size),
-    );
+    final image = logoUrl == null || logoUrl!.isEmpty
+        ? _placeholder(size)
+        : CachedNetworkImage(
+            imageUrl: logoUrl!,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            placeholder: (_, __) => _placeholder(size),
+            errorWidget: (_, __, ___) => _placeholder(size),
+          );
+
+    if (onTap == null) return image;
+    return GestureDetector(onTap: onTap, child: image);
   }
 
   static Widget _placeholder(double size) {

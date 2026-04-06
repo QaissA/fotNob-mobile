@@ -38,13 +38,25 @@ abstract final class ApiConstants {
   static const String search = '/search';
 
   // ── Competitions ──────────────────────────────────────────────────────────
+  static const String competitions = '/competitions';
   static String competition(String code) => '/competitions/$code';
   static String topScorers(String code) => '/competitions/$code/scorers';
   static String headToHead(String code, String matchId) =>
       '/competitions/$code/head2head/$matchId';
 
+  // ── Teams ─────────────────────────────────────────────────────────────────
+  static const String teams = '/teams';
+  static String teamById(String id) => '/teams/$id';
+  static String teamMatches(String id) => '/teams/$id/matches';
+
+  // ── Scores (extended) ─────────────────────────────────────────────────────
+  static const String matchesList = '/scores/matches/list';
+  static String matchHead2Head(String id) => '/scores/matches/$id/head2head';
+  static String matchLineups(String id) => '/scores/matches/$id/lineups';
+
   // ── Persons ───────────────────────────────────────────────────────────────
-  static String personMatches(int personId) => '/persons/$personId/matches';
+  static String personById(String id) => '/persons/$id';
+  static String personMatches(String id) => '/persons/$id/matches';
 
   // ── Notifications ─────────────────────────────────────────────────────────
   static const String fcmTokens = '/notifications/fcm-tokens';

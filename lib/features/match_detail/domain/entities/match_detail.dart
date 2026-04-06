@@ -1,6 +1,23 @@
 import 'package:equatable/equatable.dart';
 import 'package:fotmob_clone/features/scores/domain/entities/match.dart';
 
+class H2HRecord extends Equatable {
+  const H2HRecord({
+    required this.homeWins,
+    required this.draws,
+    required this.awayWins,
+    this.recentMeetings = const [],
+  });
+
+  final int homeWins;
+  final int draws;
+  final int awayWins;
+  final List<Match> recentMeetings;
+
+  @override
+  List<Object?> get props => [homeWins, draws, awayWins, recentMeetings];
+}
+
 class MatchEvent extends Equatable {
   const MatchEvent({
     required this.id,

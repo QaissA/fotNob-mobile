@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:fotmob_clone/core/constants/app_colors.dart';
 import 'package:fotmob_clone/core/constants/app_spacing.dart';
 import 'package:fotmob_clone/core/constants/app_text_styles.dart';
+import 'package:fotmob_clone/core/router/route_names.dart';
 import 'package:fotmob_clone/core/utils/date_utils.dart';
 import 'package:fotmob_clone/core/utils/match_utils.dart';
 import 'package:fotmob_clone/features/scores/domain/entities/match.dart';
 import 'package:fotmob_clone/shared/widgets/live_pulse_badge.dart';
 import 'package:fotmob_clone/shared/widgets/team_logo.dart';
+import 'package:go_router/go_router.dart';
 
 class MatchCard extends StatelessWidget {
   const MatchCard({required this.match, this.onTap, super.key});
@@ -93,7 +95,13 @@ class _TeamRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        TeamLogo(logoUrl: team.logoUrl),
+        TeamLogo(
+          logoUrl: team.logoUrl,
+          onTap: () => context.pushNamed(
+            RouteNames.team,
+            pathParameters: {'id': team.id},
+          ),
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Text(

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:fotmob_clone/core/constants/app_colors.dart';
 import 'package:fotmob_clone/core/constants/app_spacing.dart';
 import 'package:fotmob_clone/core/constants/app_text_styles.dart';
+import 'package:fotmob_clone/core/router/route_names.dart';
 import 'package:fotmob_clone/core/utils/match_utils.dart';
 import 'package:fotmob_clone/features/scores/domain/entities/match.dart';
 import 'package:fotmob_clone/shared/widgets/live_pulse_badge.dart';
 import 'package:fotmob_clone/shared/widgets/team_logo.dart';
+import 'package:go_router/go_router.dart';
 
 class MatchHeader extends StatelessWidget {
   const MatchHeader({required this.match, super.key});
@@ -23,32 +25,44 @@ class MatchHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              children: [
-                TeamLogo(logoUrl: match.homeTeam.logoUrl, size: 48),
-                const SizedBox(height: 8),
-                Text(
-                  match.homeTeam.name,
-                  style: AppTextStyles.teamName,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: GestureDetector(
+              onTap: () => context.pushNamed(
+                RouteNames.team,
+                pathParameters: {'id': match.homeTeam.id},
+              ),
+              child: Column(
+                children: [
+                  TeamLogo(logoUrl: match.homeTeam.logoUrl, size: 48),
+                  const SizedBox(height: 8),
+                  Text(
+                    match.homeTeam.name,
+                    style: AppTextStyles.teamName,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
           _ScoreCenter(match: match),
           Expanded(
-            child: Column(
-              children: [
-                TeamLogo(logoUrl: match.awayTeam.logoUrl, size: 48),
-                const SizedBox(height: 8),
-                Text(
-                  match.awayTeam.name,
-                  style: AppTextStyles.teamName,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: GestureDetector(
+              onTap: () => context.pushNamed(
+                RouteNames.team,
+                pathParameters: {'id': match.awayTeam.id},
+              ),
+              child: Column(
+                children: [
+                  TeamLogo(logoUrl: match.awayTeam.logoUrl, size: 48),
+                  const SizedBox(height: 8),
+                  Text(
+                    match.awayTeam.name,
+                    style: AppTextStyles.teamName,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

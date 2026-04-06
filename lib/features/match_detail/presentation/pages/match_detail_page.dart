@@ -5,6 +5,7 @@ import 'package:fotmob_clone/core/constants/app_text_styles.dart';
 import 'package:fotmob_clone/core/di/injection_container.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_detail.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_events.dart';
+import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_lineups.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_stats.dart';
 import 'package:fotmob_clone/features/match_detail/presentation/bloc/match_detail_bloc.dart';
 import 'package:fotmob_clone/features/match_detail/presentation/bloc/match_detail_event.dart';
@@ -29,6 +30,7 @@ class MatchDetailPage extends StatelessWidget {
         getMatchDetail: sl<GetMatchDetail>(),
         getMatchEvents: sl<GetMatchEvents>(),
         getMatchStats: sl<GetMatchStats>(),
+        getMatchLineups: sl<GetMatchLineups>(),
       )..add(LoadMatchDetail(matchId)),
       child: const _MatchDetailView(),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_detail.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_events.dart';
+import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_lineups.dart';
 import 'package:fotmob_clone/features/match_detail/domain/usecases/get_match_stats.dart';
 import 'package:fotmob_clone/features/match_detail/presentation/bloc/match_detail_event.dart';
 import 'package:fotmob_clone/features/match_detail/presentation/bloc/match_detail_state.dart';
@@ -10,9 +11,11 @@ class MatchDetailBloc extends Bloc<MatchDetailEvent, MatchDetailState> {
     required GetMatchDetail getMatchDetail,
     required GetMatchEvents getMatchEvents,
     required GetMatchStats getMatchStats,
+    required GetMatchLineups getMatchLineups,
   })  : _getMatchDetail = getMatchDetail,
         _getMatchEvents = getMatchEvents,
         _getMatchStats = getMatchStats,
+        _getMatchLineups = getMatchLineups,
         super(const MatchDetailInitial()) {
     on<LoadMatchDetail>(_onLoadMatchDetail);
     on<RefreshMatchDetail>(_onRefreshMatchDetail);
@@ -21,6 +24,7 @@ class MatchDetailBloc extends Bloc<MatchDetailEvent, MatchDetailState> {
   final GetMatchDetail _getMatchDetail;
   final GetMatchEvents _getMatchEvents;
   final GetMatchStats _getMatchStats;
+  final GetMatchLineups _getMatchLineups;
   String? _currentMatchId;
 
   Future<void> _onLoadMatchDetail(
@@ -50,12 +54,14 @@ class MatchDetailBloc extends Bloc<MatchDetailEvent, MatchDetailState> {
       (match) async {
         final eventsResult = await _getMatchEvents(matchId);
         final statsResult = await _getMatchStats(matchId);
+        final lineupsResult = await _getMatchLineups(matchId);
 
         emit(
           MatchDetailLoaded(
             match: match,
             events: eventsResult.fold((_) => [], (e) => e),
             stats: statsResult.fold((_) => null, (s) => s),
+            lineup: lineupsResult.fold((_) => null, (l) => l),
           ),
         );
       },
